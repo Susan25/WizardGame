@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Function Wizard - Learn Python Functions</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Lucide icons as simple SVG components
+        const Sparkles = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+            </svg>
+        );
+
+        const Wand2 = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 4l-4 4m0 0l-4 4m4-4v12" />
+            </svg>
+        );
+
+        const Book = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+        );
+
+        const CheckCircle = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        );
+
+        const XCircle = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        );
+
+        const ArrowRight = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+        );
+
+        function FunctionWizardGame() {
+          const [currentChapter, setCurrentChapter] = useState(0);
+          const [userCode, setUserCode] = useState('');
+          const [feedback, setFeedback] = useState('');
+          const [isCorrect, setIsCorrect] = useState(false);
+          const [completedChapters, setCompletedChapters] = useState([]);
+          const [hintLevel, setHintLevel] = useState(0);
+          const [showingSolution, setShowingSolution] = useState(false);
+
+          // Convert Python syntax to JavaScript
+          const pythonToJS = (code) => {
+            let jsCode = code;
+            
+            // Convert def function_name(params): to function function_name(params) {
+            jsCode = jsCode.replace(/def\s+(\w+)\s*\((.*?)\)\s*:/g, 'function $1($2) {');
+            
+            // Add closing braces for functions (simple approach - count def statements)
+            const defCount = (code.match(/def\s+\w+\s*\(.*?\)\s*:/g) || []).length;
+            for (let i = 0; i < defCount; i++) {
+              jsCode += '\n}';
+            }
+            
+            // Convert Python's # comments to JS //
+            jsCode = jsCode.replace(/#/g, '//');
+            
+            // Handle return statements (they're the same but let's ensure they work)
+            // Python and JS both use 'return', so no change needed
+            
+            return jsCode;
+          };
+
+          const chapters = [
+            {
+              title: "The Awakening",
+              story: "You wake up in the Grand Library of Aethermoor. An ancient tome glows before you. As you open it, words appear: 'Welcome, young mage. Magic in this realm works through FUNCTIONS - reusable spells that perform specific tasks. Your first lesson: create a spell that greets someone.'",
+              task: "Write a function called greet that takes a name parameter and returns a greeting message. (You can use Python or JavaScript!)",
+              hints: [
+                "Python: Start with: def greet(name):",
+                "Inside the function, use 'return' to send back a message",
+                "Try: return 'Hello, ' + name + '!'"
+              ],
+              starter: "def greet(name):\n    # Your code here\n    ",
+              exampleSolution: "def greet(name):\n    return 'Hello, ' + name + '!'",
+              solution: (code) => {
+                try {
+                  // Try Python conversion first
+                  const jsCode = pythonToJS(code);
+                  eval(jsCode);
+                  const result = greet("Apprentice");
+                  return typeof result === 'string' && result.toLowerCase().includes('apprentice');
+                } catch {
+                  return false;
+                }
+              },
+              successMessage: "✨ The tome glows brighter! You've mastered your first spell. The art of creating functions opens infinite possibilities."
+            },
+            {
+              title: "The Crystal Cave",
+              story: "You venture into a crystal cave where gems emit different colored lights. The Guardian appears: 'To pass, you must create a spell that calculates power. Power equals the number of crystals multiplied by their magic value.'",
+              task: "Write a function called calculatePower that takes crystals and magicValue as parameters and returns their product.",
+              hints: [
+                "Your function needs TWO parameters: crystals and magicValue",
+                "To multiply, use the * symbol",
+                "return crystals * magicValue"
+              ],
+              starter: "def calculatePower(crystals, magicValue):\n    # Your code here\n    ",
+              exampleSolution: "def calculatePower(crystals, magicValue):\n    return crystals * magicValue",
+              solution: (code) => {
+                try {
+                  const jsCode = pythonToJS(code);
+                  eval(jsCode);
+                  return calculatePower(5, 3) === 15 && calculatePower(10, 2) === 20;
+                } catch {
+                  return false;
+                }
+              },
+              successMessage: "💎 The crystals resonate with your spell! You understand that functions can take multiple parameters."
+            },
+            {
+              title: "The Dragon's Challenge",
+              story: "A friendly dragon blocks your path. 'I need help organizing my treasure!' she roars. 'I have gold coins, and I want to share them equally with my friends. Can you create a spell to calculate each dragon's share?'",
+              task: "Write a function called shareGold that takes totalGold and numberOfDragons as parameters and returns how much gold each dragon gets.",
+              hints: [
+                "You need to divide totalGold by numberOfDragons",
+                "Use the / symbol for division",
+                "return totalGold / numberOfDragons"
+              ],
+              starter: "def shareGold(totalGold, numberOfDragons):\n    # Your code here\n    ",
+              exampleSolution: "def shareGold(totalGold, numberOfDragons):\n    return totalGold / numberOfDragons",
+              solution: (code) => {
+                try {
+                  const jsCode = pythonToJS(code);
+                  eval(jsCode);
+                  return shareGold(100, 5) === 20 && shareGold(60, 3) === 20;
+                } catch {
+                  return false;
+                }
+              },
+              successMessage: "🐉 'Perfect!' the dragon exclaims, showering you with scales. 'Functions help solve real problems!'"
+            },
+            {
+              title: "The Time Tower",
+              story: "You climb the Time Tower where the Chronomancer teaches: 'Young wizard, some spells need to call other spells. Watch this.' He demonstrates combining smaller spells into larger ones. 'Now you try: create a spell that doubles a number, then create another that adds 10 to any number, then combine them!'",
+              task: "Write two functions: double(num) that returns num * 2, and addTen(num) that returns num + 10. Then call double(5) and pass the result to addTen.",
+              hints: [
+                "Create both functions first: double and addTen",
+                "Each function should return a value",
+                "At the end, try: result = addTen(double(5))"
+              ],
+              starter: "def double(num):\n    # Your code here\n    \n\ndef addTen(num):\n    # Your code here\n    \n\n# Call double(5) then pass result to addTen\nresult = ",
+              exampleSolution: "def double(num):\n    return num * 2\n\ndef addTen(num):\n    return num + 10\n\nresult = addTen(double(5))",
+              solution: (code) => {
+                try {
+                  const jsCode = pythonToJS(code);
+                  eval(jsCode);
+                  const testResult = addTen(double(5));
+                  return double(3) === 6 && addTen(5) === 15 && testResult === 20;
+                } catch {
+                  return false;
+                }
+              },
+              successMessage: "⏰ Time itself bends to your will! You've learned that functions can work together, building complex magic from simple spells."
+            },
+            {
+              title: "The Final Trial",
+              story: "You reach the Chamber of Mastery. The Grand Wizard appears: 'For your final test, create a universal spell. It should greet a hero by name, calculate their power level (strength × experience), and return a complete message about their status.'",
+              task: "Write a function heroStatus that takes name, strength, and experience. It should return a string like: 'Hero [name] has [power] power!' where power = strength * experience",
+              hints: [
+                "First calculate power inside the function: power = strength * experience",
+                "Then create your message using the name and power",
+                "Try: return 'Hero ' + name + ' has ' + str(power) + ' power!'"
+              ],
+              starter: "def heroStatus(name, strength, experience):\n    # Calculate power\n    # Return complete message\n    ",
+              exampleSolution: "def heroStatus(name, strength, experience):\n    power = strength * experience\n    return 'Hero ' + name + ' has ' + str(power) + ' power!'",
+              solution: (code) => {
+                try {
+                  const jsCode = pythonToJS(code);
+                  eval(jsCode);
+                  const result = heroStatus("Alex", 10, 5);
+                  return typeof result === 'string' && 
+                         result.includes('Alex') && 
+                         result.includes('50');
+                } catch {
+                  return false;
+                }
+              },
+              successMessage: "🌟 CONGRATULATIONS! The Grand Wizard bows to you. 'You are now a Function Master. You understand that functions are the building blocks of all magic - and all code. Use this power wisely!'"
+            }
+          ];
+
+          const checkSolution = () => {
+            const chapter = chapters[currentChapter];
+            const correct = chapter.solution(userCode);
+            setIsCorrect(correct);
+            
+            if (correct) {
+              setFeedback(chapter.successMessage);
+              if (!completedChapters.includes(currentChapter)) {
+                setCompletedChapters([...completedChapters, currentChapter]);
+              }
+            } else {
+              setFeedback("❌ The spell fizzles... Check your code and try again! Need help? Try clicking the hint button.");
+            }
+          };
+
+          const showHint = () => {
+            const chapter = chapters[currentChapter];
+            if (hintLevel < chapter.hints.length) {
+              setHintLevel(hintLevel + 1);
+            }
+          };
+
+          const revealSolution = () => {
+            const chapter = chapters[currentChapter];
+            setUserCode(chapter.exampleSolution);
+            setShowingSolution(true);
+            setFeedback("💡 Here's one way to solve it! Study this solution and try the next challenge on your own.");
+          };
+
+          const nextChapter = () => {
+            if (currentChapter < chapters.length - 1) {
+              setCurrentChapter(currentChapter + 1);
+              setUserCode(chapters[currentChapter + 1].starter);
+              setFeedback('');
+              setIsCorrect(false);
+              setHintLevel(0);
+              setShowingSolution(false);
+            }
+          };
+
+          const currentChapterData = chapters[currentChapter];
+
+          useEffect(() => {
+            setUserCode(currentChapterData.starter);
+            setHintLevel(0);
+            setShowingSolution(false);
+          }, [currentChapter]);
+
+          return (
+            <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 p-4 md:p-8">
+              <div className="max-w-4xl mx-auto">
+                {/* Header */}
+                <div className="text-center mb-8">
+                  <div className="flex items-center justify-center gap-2 mb-4">
+                    <Wand2 className="w-8 h-8 text-yellow-300" />
+                    <h1 className="text-4xl font-bold text-white">Function Wizard</h1>
+                    <Sparkles className="w-8 h-8 text-yellow-300" />
+                  </div>
+                  <p className="text-purple-200">Master the Ancient Art of Function Magic with Python</p>
+                </div>
+
+                {/* Progress */}
+                <div className="flex gap-2 mb-6 justify-center">
+                  {chapters.map((_, index) => (
+                    <div
+                      key={index}
+                      className={`w-12 h-2 rounded-full ${
+                        completedChapters.includes(index)
+                          ? 'bg-green-400'
+                          : index === currentChapter
+                          ? 'bg-yellow-400'
+                          : 'bg-gray-600'
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                {/* Chapter Content */}
+                <div className="bg-white/10 backdrop-blur-lg rounded-lg p-6 mb-6 border border-white/20">
+                  <div className="flex items-center gap-2 mb-4">
+                    <Book className="w-6 h-6 text-yellow-300" />
+                    <h2 className="text-2xl font-bold text-white">
+                      Chapter {currentChapter + 1}: {currentChapterData.title}
+                    </h2>
+                  </div>
+                  
+                  <p className="text-purple-100 mb-6 leading-relaxed">
+                    {currentChapterData.story}
+                  </p>
+
+                  <div className="bg-black/30 rounded-lg p-4 mb-4">
+                    <p className="text-yellow-300 font-semibold mb-2">📜 Your Quest:</p>
+                    <p className="text-white">{currentChapterData.task}</p>
+                    
+                    {/* Progressive Hints */}
+                    {hintLevel > 0 && (
+                      <div className="mt-4 space-y-2">
+                        {currentChapterData.hints.slice(0, hintLevel).map((hint, index) => (
+                          <div key={index} className="bg-blue-900/30 border border-blue-400/30 rounded p-2">
+                            <p className="text-blue-200 text-sm">💡 Hint {index + 1}: {hint}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Code Editor */}
+                  <div className="mb-4">
+                    <label className="text-white font-semibold block mb-2">
+                      🪄 Cast Your Spell: <span className="text-purple-300 text-sm font-normal">(Write in Python!)</span>
+                    </label>
+                    <textarea
+                      value={userCode}
+                      onChange={(e) => setUserCode(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Tab') {
+                          e.preventDefault();
+                          const start = e.target.selectionStart;
+                          const end = e.target.selectionEnd;
+                          const newValue = userCode.substring(0, start) + '  ' + userCode.substring(end);
+                          setUserCode(newValue);
+                          setTimeout(() => {
+                            e.target.selectionStart = e.target.selectionEnd = start + 2;
+                          }, 0);
+                        }
+                      }}
+                      className="w-full h-40 bg-gray-900 text-green-400 font-mono p-4 rounded-lg border border-purple-500 focus:border-yellow-400 focus:outline-none"
+                      spellCheck="false"
+                    />
+                  </div>
+
+                  {/* Buttons */}
+                  <div className="flex gap-3 mb-4 flex-wrap">
+                    <button
+                      onClick={checkSolution}
+                      className="flex-1 min-w-[200px] bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-all transform hover:scale-105"
+                    >
+                      ✨ Test Spell
+                    </button>
+                    
+                    {!isCorrect && hintLevel < currentChapterData.hints.length && !showingSolution && (
+                      <button
+                        onClick={showHint}
+                        className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-all"
+                      >
+                        💡 Hint ({hintLevel}/{currentChapterData.hints.length})
+                      </button>
+                    )}
+                    
+                    {!isCorrect && !showingSolution && (
+                      <button
+                        onClick={revealSolution}
+                        className="bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 px-6 rounded-lg transition-all"
+                      >
+                        🔍 Show Solution
+                      </button>
+                    )}
+                    
+                    {(isCorrect || showingSolution) && currentChapter < chapters.length - 1 && (
+                      <button
+                        onClick={nextChapter}
+                        className="flex items-center gap-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-bold py-3 px-6 rounded-lg transition-all transform hover:scale-105"
+                      >
+                        Next Chapter <ArrowRight className="w-5 h-5" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Feedback */}
+                  {feedback && (
+                    <div
+                      className={`p-4 rounded-lg flex items-start gap-3 ${
+                        isCorrect
+                          ? 'bg-green-500/20 border border-green-500/50'
+                          : 'bg-red-500/20 border border-red-500/50'
+                      }`}
+                    >
+                      {isCorrect ? (
+                        <CheckCircle className="w-6 h-6 text-green-400 flex-shrink-0 mt-1" />
+                      ) : (
+                        <XCircle className="w-6 h-6 text-red-400 flex-shrink-0 mt-1" />
+                      )}
+                      <p className="text-white">{feedback}</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Completion Message */}
+                {completedChapters.length === chapters.length && (
+                  <div className="bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border-2 border-yellow-400 rounded-lg p-6 text-center">
+                    <h3 className="text-3xl font-bold text-yellow-300 mb-2">🎓 Journey Complete!</h3>
+                    <p className="text-white text-lg">
+                      You've mastered the art of functions! You now understand:
+                    </p>
+                    <ul className="text-purple-100 mt-4 space-y-2">
+                      <li>✓ Creating functions with parameters</li>
+                      <li>✓ Returning values from functions</li>
+                      <li>✓ Using multiple parameters</li>
+                      <li>✓ Calling functions within functions</li>
+                      <li>✓ Building complex logic from simple functions</li>
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        }
+
+        ReactDOM.render(<FunctionWizardGame />, document.getElementById('root'));
+    </script>
+</body>
+</html>
